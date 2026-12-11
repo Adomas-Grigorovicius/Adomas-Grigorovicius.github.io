@@ -953,3 +953,38 @@ main td a:hover {
   background: #ff9f43;
   border-radius: 8px;
 }
+
+/* Neaktyvus mygtukas */
+.btn-custom:disabled,
+.btn-custom[disabled] {
+  background: #3a3a3a;
+  color: #8d949b;
+  border-color: transparent;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+  animation: none;
+}
+
+/* Formos rezultatų blokas */
+.form-result {
+  margin-top: 40px;
+  padding: 22px 28px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #ffd166;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(255, 209, 102, 0.1);
+}
+
+.form-result p {
+  margin-bottom: 6px;
+}
+
+.form-result .average-line {
+  margin-top: 14px;
+  margin-bottom: 0;
+  font-weight: 600;
+  color: #ffd166;
+}
