@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="lt">
 
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Contact - Personal Bootstrap Template</title>
-  <meta name="description" content="">
+  <meta name="author" content="Adomas Grigorovičius">
+  <title>Kontaktai - Mano CV</title>
+  <meta name="description" content="Adomas Grigorovičius CV puslapis">
   <meta name="keywords" content="">
 
   <!-- Favicons -->
@@ -26,6 +27,8 @@
 
   <!-- Main CSS File -->
   <link href="assets/css/main.css" rel="stylesheet">
+  
+  <!-- Custom CSS File -->
   <link href="assets/css/custom.css" rel="stylesheet">
 
   <!-- =======================================================
@@ -43,8 +46,6 @@
     <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
       <a href="index.html" class="logo d-flex align-items-center">
-        <!-- Uncomment the line below if you also wish to use an image logo -->
-        <!-- <img src="assets/img/logo.webp" alt=""> -->
         <h1 class="sitename">Apie</h1>
       </a>
 
@@ -54,8 +55,8 @@
           <li><a href="about.html">Apie</a></li>
           <li><a href="resume.html">Patirtis</a></li>
           <li><a href="services.html">Paslaugos</a></li>
-          <li><a href="portfolio.html">Portfolio</a></li>
-          <li><a href="contact.html"class="active">Kontaktai</a></li>
+          <li><a href="portfolio.html">Atlikti darbai</a></li>
+          <li><a href="contact.html" class="active">Kontaktai</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
@@ -91,85 +92,66 @@
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
-        <div class="row gy-4">
-
-          <div class="col-md-6">
-            <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="200">
-              <i class="icon bi bi-geo-alt flex-shrink-0"></i>
-              <div>
-                <h3>Address</h3>
-                <p>A108 Adam Street, New York, NY 535022</p>
-              </div>
-            </div>
-          </div><!-- End Info Item -->
-
-          <div class="col-md-6">
-            <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="300">
-              <i class="icon bi bi-telephone flex-shrink-0"></i>
-              <div>
-                <h3>Call Me</h3>
-                <p>+1 5589 55488 55</p>
-              </div>
-            </div>
-          </div><!-- End Info Item -->
-
-          <div class="col-md-6">
-            <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="400">
-              <i class="icon bi bi-envelope flex-shrink-0"></i>
-              <div>
-                <h3>Email Us</h3>
-                <p>info@example.com</p>
-              </div>
-            </div>
-          </div><!-- End Info Item -->
-
-          <div class="col-md-6">
-            <div class="info-item d-flex align-items-center" data-aos="fade-up" data-aos-delay="500">
-              <i class="icon bi bi-share flex-shrink-0"></i>
-              <div>
-                <h3>Social Profiles</h3>
-                <div class="social-links">
-                  <a href="#"><i class="bi bi-twitter-x"></i></a>
-                  <a href="#"><i class="bi bi-facebook"></i></a>
-                  <a href="#"><i class="bi bi-instagram"></i></a>
-                  <a href="#"><i class="bi bi-skype"></i></a>
-                  <a href="#"><i class="bi bi-linkedin"></i></a>
-                </div>
-              </div>
-            </div>
-          </div><!-- End Info Item -->
-
-        </div>
-
-        <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="600">
+        <form id="contact-form" class="contact-form" action="#" method="post" novalidate>
           <div class="row gy-4">
 
             <div class="col-md-6">
-              <input type="text" name="name" class="form-control" placeholder="Your Name" required="">
+              <label for="vardas" class="form-label">Vardas</label>
+              <input type="text" class="form-control" id="vardas" name="vardas" placeholder="Jūsų vardas" required>
             </div>
 
-            <div class="col-md-6 ">
-              <input type="email" class="form-control" name="email" placeholder="Your Email" required="">
+            <div class="col-md-6">
+              <label for="pavarde" class="form-label">Pavardė</label>
+              <input type="text" class="form-control" id="pavarde" name="pavarde" placeholder="Jūsų pavardė" required>
             </div>
 
-            <div class="col-md-12">
-              <input type="text" class="form-control" name="subject" placeholder="Subject" required="">
+            <div class="col-md-6">
+              <label for="el-pastas" class="form-label">El. paštas</label>
+              <input type="email" class="form-control" id="el-pastas" name="el-pastas" placeholder="vardas@pavyzdys.lt" required>
             </div>
 
-            <div class="col-md-12">
-              <textarea class="form-control" name="message" rows="6" placeholder="Message" required=""></textarea>
+            <div class="col-md-6">
+              <label for="telefonas" class="form-label">Telefono numeris</label>
+              <input type="tel" class="form-control" id="telefonas" name="telefonas" placeholder="+370 6XX XXXXX" required>
             </div>
 
-            <div class="col-md-12 text-center">
-              <div class="loading">Loading</div>
-              <div class="error-message"></div>
-              <div class="sent-message">Your message has been sent. Thank you!</div>
+            <div class="col-12">
+              <label for="adresas" class="form-label">Adresas</label>
+              <input type="text" class="form-control" id="adresas" name="adresas" placeholder="Gatvė, namo numeris, miestas" required>
+            </div>
 
-              <button type="submit">Send Message</button>
+            <div class="col-12">
+              <h3 class="rating-title">Įvertinkite svetainę (1 - labai blogai, 10 - puikiai)</h3>
+            </div>
+
+            <div class="col-md-4">
+              <label for="vertinimas1" class="form-label">Kaip vertinate svetainės dizainą?</label>
+              <div class="slider-row">
+                <input type="range" class="form-range" id="vertinimas1" name="vertinimas1" min="1" max="10" step="1" value="5">
+                <output id="vertinimas1-value" for="vertinimas1">5</output>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label for="vertinimas2" class="form-label">Kaip vertinate turinio aiškumą?</label>
+              <div class="slider-row">
+                <input type="range" class="form-range" id="vertinimas2" name="vertinimas2" min="1" max="10" step="1" value="5">
+                <output id="vertinimas2-value" for="vertinimas2">5</output>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label for="vertinimas3" class="form-label">Kaip vertinate naršymo patogumą?</label>
+              <div class="slider-row">
+                <input type="range" class="form-range" id="vertinimas3" name="vertinimas3" min="1" max="10" step="1" value="5">
+                <output id="vertinimas3-value" for="vertinimas3">5</output>
+              </div>
+            </div>
+
+            <div class="col-12 text-center">
+              <button type="submit" class="btn-custom">Siųsti</button>
             </div>
 
           </div>
-        </form><!-- End Contact Form -->
+        </form>
 
       </div>
 
@@ -204,7 +186,6 @@
 
   <!-- Vendor JS Files -->
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/php-email-form/validate.js"></script>
   <script src="assets/vendor/aos/aos.js"></script>
   <script src="assets/vendor/typed.js/typed.umd.js"></script>
   <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
@@ -216,6 +197,9 @@
 
   <!-- Main JS File -->
   <script src="assets/js/main.js"></script>
+
+  <!-- Custom JS File (po main.js) -->
+  <script src="assets/js/custom.js"></script>
 
 </body>
 
