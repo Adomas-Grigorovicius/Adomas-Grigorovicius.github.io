@@ -98,26 +98,31 @@
             <div class="col-md-6">
               <label for="vardas" class="form-label">Vardas</label>
               <input type="text" class="form-control" id="vardas" name="vardas" placeholder="Jūsų vardas" required>
+              <div class="field-error" id="vardas-error"></div>
             </div>
 
             <div class="col-md-6">
               <label for="pavarde" class="form-label">Pavardė</label>
               <input type="text" class="form-control" id="pavarde" name="pavarde" placeholder="Jūsų pavardė" required>
+              <div class="field-error" id="pavarde-error"></div>
             </div>
 
             <div class="col-md-6">
               <label for="el-pastas" class="form-label">El. paštas</label>
               <input type="email" class="form-control" id="el-pastas" name="el-pastas" placeholder="vardas@pavyzdys.lt" required>
+              <div class="field-error" id="el-pastas-error"></div>
             </div>
 
             <div class="col-md-6">
               <label for="telefonas" class="form-label">Telefono numeris</label>
-              <input type="tel" class="form-control" id="telefonas" name="telefonas" placeholder="+370 6XX XXXXX" required>
+              <input type="tel" class="form-control" id="telefonas" name="telefonas" placeholder="+370 6xx xxxxx" inputmode="numeric" maxlength="14" autocomplete="off" required>
+              <div class="field-error" id="telefonas-error"></div>
             </div>
 
             <div class="col-12">
               <label for="adresas" class="form-label">Adresas</label>
               <input type="text" class="form-control" id="adresas" name="adresas" placeholder="Gatvė, namo numeris, miestas" required>
+              <div class="field-error" id="adresas-error"></div>
             </div>
 
             <div class="col-12">
@@ -130,6 +135,7 @@
                 <input type="range" class="form-range" id="vertinimas1" name="vertinimas1" min="1" max="10" step="1" value="5">
                 <output id="vertinimas1-value" for="vertinimas1">5</output>
               </div>
+              <div class="field-error" id="vertinimas1-error"></div>
             </div>
             <div class="col-md-4">
               <label for="vertinimas2" class="form-label">Kaip vertinate turinio aiškumą?</label>
@@ -137,6 +143,7 @@
                 <input type="range" class="form-range" id="vertinimas2" name="vertinimas2" min="1" max="10" step="1" value="5">
                 <output id="vertinimas2-value" for="vertinimas2">5</output>
               </div>
+              <div class="field-error" id="vertinimas2-error"></div>
             </div>
             <div class="col-md-4">
               <label for="vertinimas3" class="form-label">Kaip vertinate naršymo patogumą?</label>
@@ -144,10 +151,12 @@
                 <input type="range" class="form-range" id="vertinimas3" name="vertinimas3" min="1" max="10" step="1" value="5">
                 <output id="vertinimas3-value" for="vertinimas3">5</output>
               </div>
+              <div class="field-error" id="vertinimas3-error"></div>
             </div>
 
             <div class="col-12 text-center">
               <button type="submit" class="btn-custom" disabled>Siųsti</button>
+              <button type="button" class="btn-custom btn-clear" id="clear-btn">Išvalyti</button>
             </div>
 
           </div>

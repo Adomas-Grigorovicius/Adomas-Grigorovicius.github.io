@@ -988,3 +988,44 @@ main td a:hover {
   font-weight: 600;
   color: #ffd166;
 }
+
+/* ===== Formos validacija ===== */
+.contact-form .field-error {
+  min-height: 0;
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: #ff6b6b;
+}
+
+.contact-form .field-error:empty {
+  display: none;
+}
+
+.contact-form .form-control.is-invalid {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+}
+
+.contact-form .form-range.is-invalid + output {
+  background: #ff6b6b;
+}
+
+/* Mygtukas „Išvalyti" */
+.btn-custom.btn-clear {
+  margin-left: 14px;
+  color: #ffd166;
+  background: transparent;
+  border-color: #ffd166;
+  box-shadow: none;
+  animation: none;
+}
+
+.btn-custom.btn-clear:hover {
+  color: #1a1a1a;
+  background: #ffd166;
+}
+
+.btn-custom.btn-clear:active {
+  background: #ff9f43;
+  border-color: #ff9f43;
+}
