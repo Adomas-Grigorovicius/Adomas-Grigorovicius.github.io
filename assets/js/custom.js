@@ -254,10 +254,104 @@ document.addEventListener("DOMContentLoaded", function () {
     { pavadinimas: "MLOps", busena: "Planuojama", xp: 50 }
   ];
 
-  /* Sukuria vieną kortelę */
-  function sukurtiKortele(igudis) {
+  /* 4. Lygių ir rangų lentelė */
+  var LYGIAI = [
+    { lygis: 1, min: 0,   rangas: "Pradedantysis" },
+    { lygis: 2, min: 50,  rangas: "Praktikantas" },
+    { lygis: 3, min: 150, rangas: "Specialistas" },
+    { lygis: 4, min: 300, rangas: "Profesionalas" }
+  ];
+
+  /* ----- Skaičiavimai ----- */
+
+  /* 3c, 3d, 4a: XP skaičiuojami tik iš įgūdžių, kurių būsena „Atlikta" */
+  function bendrasXP() {
+    return igudziai.reduce(function (suma, igudis) {
+      return igudis.busena === "Atlikta" ? suma + igudis.xp : suma;
+    }, 0);
+  }
+
+  /* 4b: grąžina lygio indeksą pagal XP */
+  function lygioIndeksas(xp) {
+    var indeksas = 0;
+    LYGIAI.forEach(function (lygis, i) {
+      if (xp >= lygis.min) indeksas = i;
+    });
+    return indeksas;
+  }
+
+  /* ----- Suvestinė (XP, lygis, rangas) ----- */
+
+  var suvestine = document.createElement("div");
+  suvestine.className = "kanban-summary";
+  suvestine.setAttribute("aria-live", "polite");
+  board.parentNode.insertBefore(suvestine, board);
+
+  function pridetiRodikli(tevas, pavadinimas, reiksme, id) {
+    var blokas = document.createElement("div");
+    blokas.className = "summary-item";
+
+    var etikete = document.createElement("span");
+    etikete.className = "summary-label";
+    etikete.textContent = pavadinimas;
+
+    var verte = document.createElement("span");
+    verte.className = "summary-value";
+    verte.id = id;
+    verte.textContent = reiksme;
+
+    blokas.appendChild(etikete);
+    blokas.appendChild(verte);
+    tevas.appendChild(blokas);
+  }
+
+  function atvaizduotiSuvestine() {
+    var xp = bendrasXP();
+    var i = lygioIndeksas(xp);
+    var dabartinis = LYGIAI[i];
+    var kitas = LYGIAI[i + 1];
+
+    suvestine.textContent = "";
+
+    var rodikliai = document.createElement("div");
+    rodikliai.className = "summary-items";
+    pridetiRodikli(rodikliai, "Bendras XP", xp + " XP", "total-xp");
+    pridetiRodikli(rodikliai, "Lygis", String(dabartinis.lygis), "current-level");
+    pridetiRodikli(rodikliai, "Rangas", dabartinis.rangas, "current-rank");
+    suvestine.appendChild(rodikliai);
+
+    /* Progreso juosta iki kito lygio */
+    var procentai = 100;
+    var tekstas = "Pasiektas aukščiausias lygis";
+    if (kitas) {
+      procentai = ((xp - dabartinis.min) / (kitas.min - dabartinis.min)) * 100;
+      tekstas = "Iki " + kitas.lygis + " lygio trūksta " + (kitas.min - xp) + " XP";
+    }
+
+    var juosta = document.createElement("div");
+    juosta.className = "summary-progress";
+    var pildymas = document.createElement("div");
+    pildymas.className = "summary-progress-fill";
+    pildymas.style.width = procentai + "%";
+    juosta.appendChild(pildymas);
+    suvestine.appendChild(juosta);
+
+    var pastaba = document.createElement("p");
+    pastaba.className = "summary-note";
+    pastaba.textContent = tekstas + ". XP skaičiuojami tik iš įgūdžių, kurių būsena „Atlikta“.";
+    suvestine.appendChild(pastaba);
+  }
+
+  /* ----- Lenta ----- */
+
+  /* 3a: kortelė su būsenos pasirinkimu */
+  function sukurtiKortele(igudis, indeksas) {
     var kortele = document.createElement("div");
     kortele.className = "kanban-card";
+    kortele.dataset.index = indeksas;
+
+    var virsus = document.createElement("div");
+    virsus.className = "kanban-card-top";
 
     var pavadinimas = document.createElement("span");
     pavadinimas.className = "kanban-card-name";
@@ -267,12 +361,34 @@ document.addEventListener("DOMContentLoaded", function () {
     xp.className = "kanban-card-xp";
     xp.textContent = igudis.xp + " XP";
 
-    kortele.appendChild(pavadinimas);
-    kortele.appendChild(xp);
+    virsus.appendChild(pavadinimas);
+    virsus.appendChild(xp);
+
+    var pasirinkimas = document.createElement("select");
+    pasirinkimas.className = "kanban-select";
+    pasirinkimas.setAttribute("aria-label", "Įgūdžio „" + igudis.pavadinimas + "“ būsena");
+
+    BUSENOS.forEach(function (busena) {
+      var pasirinkimas_option = document.createElement("option");
+      pasirinkimas_option.value = busena;
+      pasirinkimas_option.textContent = busena;
+      pasirinkimas_option.selected = busena === igudis.busena;
+      pasirinkimas.appendChild(pasirinkimas_option);
+    });
+
+    /* 3b: pakeitus būseną, atnaujiname duomenis ir perpiešiame lentą (be perkrovimo) */
+    pasirinkimas.addEventListener("change", function () {
+      igudziai[indeksas].busena = pasirinkimas.value;
+      atvaizduoti();
+      var naujas = board.querySelector('[data-index="' + indeksas + '"] select');
+      if (naujas) naujas.focus(); /* išlaikome fokusą klaviatūros naudotojams */
+    });
+
+    kortele.appendChild(virsus);
+    kortele.appendChild(pasirinkimas);
     return kortele;
   }
 
-  /* Sukuria stulpelį su antraštė ir jo būsenos kortelėmis */
   function sukurtiStulpeli(busena) {
     var stulpelis = document.createElement("div");
     stulpelis.className = "kanban-column";
@@ -280,23 +396,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
     var antraste = document.createElement("h3");
     antraste.className = "kanban-column-title";
-    antraste.textContent = busena;
 
     var sarasas = document.createElement("div");
     sarasas.className = "kanban-cards";
 
-    igudziai
-      .filter(function (igudis) { return igudis.busena === busena; })
-      .forEach(function (igudis) {
-        sarasas.appendChild(sukurtiKortele(igudis));
-      });
+    var kiekis = 0;
+    igudziai.forEach(function (igudis, indeksas) {
+      if (igudis.busena === busena) {
+        sarasas.appendChild(sukurtiKortele(igudis, indeksas));
+        kiekis++;
+      }
+    });
 
+    antraste.textContent = busena + " (" + kiekis + ")";
     stulpelis.appendChild(antraste);
     stulpelis.appendChild(sarasas);
     return stulpelis;
   }
 
-  BUSENOS.forEach(function (busena) {
-    board.appendChild(sukurtiStulpeli(busena));
-  });
+  /* Perpiešia visą lentą ir suvestinę pagal esamus duomenis */
+  function atvaizduoti() {
+    board.textContent = "";
+    BUSENOS.forEach(function (busena) {
+      board.appendChild(sukurtiStulpeli(busena));
+    });
+    atvaizduotiSuvestine();
+  }
+
+  atvaizduoti();
 });

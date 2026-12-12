@@ -1072,8 +1072,7 @@ main td a:hover {
 
 .kanban-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
   padding: 14px 16px;
   background: rgba(255, 255, 255, 0.06);
@@ -1105,6 +1104,99 @@ main td a:hover {
 
 @media (max-width: 992px) {
   .kanban-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kanban-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Būsenos pasirinkimas kortelėje */
+.kanban-select {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.kanban-select:focus {
+  outline: none;
+  border-color: var(--column-color);
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+}
+
+.kanban-select option {
+  color: #111111;
+  background: #ffffff;
+}
+
+/* Suvestinė: XP, lygis, rangas */
+.kanban-summary {
+  margin-bottom: 32px;
+  padding: 24px 28px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #ffd166;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(255, 209, 102, 0.12);
+}
+
+.summary-items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: center;
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.85rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #adb5bd;
+}
+
+.summary-value {
+  display: block;
+  margin-top: 4px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffd166;
+}
+
+.summary-progress {
+  height: 12px;
+  margin-top: 22px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50px;
+}
+
+.summary-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff7a59, #ffd166);
+  border-radius: 50px;
+  transition: width 0.4s ease;
+}
+
+.summary-note {
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+  text-align: center;
+  color: #adb5bd;
+}
+
+@media (max-width: 576px) {
+  .summary-items {
     grid-template-columns: 1fr;
   }
 }
