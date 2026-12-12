@@ -284,8 +284,41 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var suvestine = document.createElement("div");
   suvestine.className = "kanban-summary";
-  suvestine.setAttribute("aria-live", "polite");
   board.parentNode.insertBefore(suvestine, board);
+
+  /* Vartotojo ikonėlė (kuriama vieną kartą, atnaujinama keičiantis lygiui) */
+  var avataras = document.createElement("img");
+  avataras.className = "user-avatar";
+  avataras.width = 140;
+  avataras.height = 140;
+
+  var avataroBlokas = document.createElement("div");
+  avataroBlokas.className = "user-avatar-wrap";
+  avataroBlokas.appendChild(avataras);
+  suvestine.appendChild(avataroBlokas);
+
+  /* Dalis, kuri perpiešiama kiekvieną kartą keičiantis duomenims */
+  var suvestinesTurinys = document.createElement("div");
+  suvestinesTurinys.className = "summary-content";
+  suvestinesTurinys.setAttribute("aria-live", "polite");
+  suvestine.appendChild(suvestinesTurinys);
+
+  /* 7. Ikonėlė pagal lygį (if / else) */
+  function atnaujintiIkonele(lygis) {
+    if (lygis === 1) {
+      avataras.src = "assets/img/avatar-level-1.svg";
+      avataras.alt = "Pradedančiojo ikonėlė (1 lygis)";
+    } else if (lygis === 2) {
+      avataras.src = "assets/img/avatar-level-2.svg";
+      avataras.alt = "Praktikanto ikonėlė (2 lygis)";
+    } else if (lygis === 3) {
+      avataras.src = "assets/img/avatar-level-3.svg";
+      avataras.alt = "Specialisto ikonėlė (3 lygis)";
+    } else {
+      avataras.src = "assets/img/avatar-level-4.svg";
+      avataras.alt = "Profesionalo ikonėlė (4 lygis)";
+    }
+  }
 
   function pridetiRodikli(tevas, pavadinimas, reiksme, id) {
     var blokas = document.createElement("div");
@@ -311,35 +344,81 @@ document.addEventListener("DOMContentLoaded", function () {
     var dabartinis = LYGIAI[i];
     var kitas = LYGIAI[i + 1];
 
-    suvestine.textContent = "";
+    atnaujintiIkonele(dabartinis.lygis); /* ikonėlė keičiasi kartu su lygiu */
+
+    suvestinesTurinys.textContent = "";
 
     var rodikliai = document.createElement("div");
     rodikliai.className = "summary-items";
     pridetiRodikli(rodikliai, "Bendras XP", xp + " XP", "total-xp");
     pridetiRodikli(rodikliai, "Lygis", String(dabartinis.lygis), "current-level");
     pridetiRodikli(rodikliai, "Rangas", dabartinis.rangas, "current-rank");
-    suvestine.appendChild(rodikliai);
+    suvestinesTurinys.appendChild(rodikliai);
 
-    /* Progreso juosta iki kito lygio */
+    /* 5. Progreso juosta: nuo einamojo lygio pradžios iki kito lygio ribos */
     var procentai = 100;
     var tekstas = "Pasiektas aukščiausias lygis";
+    var kairysTekstas = dabartinis.lygis + " lygis: " + dabartinis.min + " XP";
+    var desinysTekstas = "Maksimalus lygis";
     if (kitas) {
+      /* pvz., 100 XP, 2 lygis: (100 - 50) / (150 - 50) = 50 % */
       procentai = ((xp - dabartinis.min) / (kitas.min - dabartinis.min)) * 100;
       tekstas = "Iki " + kitas.lygis + " lygio trūksta " + (kitas.min - xp) + " XP";
+      desinysTekstas = kitas.lygis + " lygis: " + kitas.min + " XP";
     }
+    var procentuTekstas = Math.round(procentai) + " %";
+
+    var juostosAntraste = document.createElement("div");
+    juostosAntraste.className = "summary-progress-head";
+    [kairysTekstas, procentuTekstas, desinysTekstas].forEach(function (t, k) {
+      var dalis = document.createElement("span");
+      dalis.textContent = t;
+      if (k === 1) dalis.className = "summary-progress-percent";
+      juostosAntraste.appendChild(dalis);
+    });
+    suvestinesTurinys.appendChild(juostosAntraste);
 
     var juosta = document.createElement("div");
     juosta.className = "summary-progress";
+    juosta.setAttribute("role", "progressbar");
+    juosta.setAttribute("aria-label", "Progresas iki kito lygio");
+    juosta.setAttribute("aria-valuemin", "0");
+    juosta.setAttribute("aria-valuemax", "100");
+    juosta.setAttribute("aria-valuenow", String(Math.round(procentai)));
     var pildymas = document.createElement("div");
     pildymas.className = "summary-progress-fill";
     pildymas.style.width = procentai + "%";
     juosta.appendChild(pildymas);
-    suvestine.appendChild(juosta);
+    suvestinesTurinys.appendChild(juosta);
 
     var pastaba = document.createElement("p");
     pastaba.className = "summary-note";
     pastaba.textContent = tekstas + ". XP skaičiuojami tik iš įgūdžių, kurių būsena „Atlikta“.";
-    suvestine.appendChild(pastaba);
+    suvestinesTurinys.appendChild(pastaba);
+  }
+
+  /* ----- 6. Įgūdžių statistika ----- */
+
+  var statistika = document.createElement("div");
+  statistika.className = "kanban-summary kanban-stats";
+  statistika.setAttribute("aria-live", "polite");
+  board.parentNode.insertBefore(statistika, board);
+
+  function atvaizduotiStatistika() {
+    var viso = igudziai.length;
+    var atlikta = igudziai.filter(function (igudis) {
+      return igudis.busena === "Atlikta";
+    }).length;
+    var procentas = viso === 0 ? 0 : Math.round((atlikta / viso) * 100);
+
+    statistika.textContent = "";
+
+    var rodikliai = document.createElement("div");
+    rodikliai.className = "summary-items";
+    pridetiRodikli(rodikliai, "Iš viso įgūdžių", String(viso), "stat-total");
+    pridetiRodikli(rodikliai, "Atlikta įgūdžių", String(atlikta), "stat-done");
+    pridetiRodikli(rodikliai, "Atlikta procentais", procentas + " %", "stat-percent");
+    statistika.appendChild(rodikliai);
   }
 
   /* ----- Lenta ----- */
@@ -421,6 +500,7 @@ document.addEventListener("DOMContentLoaded", function () {
       board.appendChild(sukurtiStulpeli(busena));
     });
     atvaizduotiSuvestine();
+    atvaizduotiStatistika();
   }
 
   atvaizduoti();

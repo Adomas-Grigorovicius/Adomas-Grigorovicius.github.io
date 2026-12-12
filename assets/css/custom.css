@@ -1200,3 +1200,76 @@ main td a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Progreso juostos užrašai */
+.summary-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  font-size: 0.88rem;
+  color: #adb5bd;
+}
+
+.summary-progress-head + .summary-progress {
+  margin-top: 8px;
+}
+
+.summary-progress-percent {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffd166;
+}
+
+/* Statistikos blokas */
+.kanban-stats {
+  border-left-color: #8ecae6;
+  box-shadow: 0 8px 24px rgba(142, 202, 230, 0.12);
+}
+
+.kanban-stats .summary-value {
+  color: #8ecae6;
+}
+
+/* Vartotojo ikonėlė suvestinėje */
+.kanban-summary:not(.kanban-stats) {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.user-avatar-wrap {
+  flex-shrink: 0;
+}
+
+.user-avatar {
+  display: block;
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  background: #b1e2ff;
+  border: 4px solid #ffd166;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(255, 209, 102, 0.3);
+}
+
+.summary-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.summary-content .summary-progress-head:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 768px) {
+  .kanban-summary:not(.kanban-stats) {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .summary-content {
+    width: 100%;
+  }
+}
