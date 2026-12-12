@@ -242,8 +242,8 @@ document.addEventListener("DOMContentLoaded", function () {
   /* Būsenos (stulpeliai) */
   var BUSENOS = ["Planuojama", "Mokomasi", "Atlikta"];
 
-  /* Įgūdžiai: pavadinimas, būsena, XP (20-80, bendra suma >= 300) */
-  var igudziai = [
+  /* Pradinė įgūdžių būsena (naudojama, kai vietinėje saugykloje nieko nėra) */
+  var NUMATYTIEJI_IGUDZIAI = [
     { pavadinimas: "Python programavimas", busena: "Atlikta", xp: 80 },
     { pavadinimas: "SQL ir duomenų bazės", busena: "Atlikta", xp: 40 },
     { pavadinimas: "scikit-learn", busena: "Atlikta", xp: 60 },
@@ -253,6 +253,53 @@ document.addEventListener("DOMContentLoaded", function () {
     { pavadinimas: "Docker", busena: "Planuojama", xp: 40 },
     { pavadinimas: "MLOps", busena: "Planuojama", xp: 50 }
   ];
+
+  /* ----- 1. Vietinė saugykla (Local Storage) ----- */
+  var SAUGYKLOS_RAKTAS = "cvIgudziuBusenos";
+
+  /* Išsaugo dabartines būsenas. try/catch, nes saugykla gali būti išjungta ar pilna */
+  function issaugotiIgudzius() {
+    try {
+      var busenos = igudziai.map(function (igudis) {
+        return { pavadinimas: igudis.pavadinimas, busena: igudis.busena };
+      });
+      localStorage.setItem(SAUGYKLOS_RAKTAS, JSON.stringify(busenos));
+    } catch (klaida) {
+      console.warn("Nepavyko išsaugoti į vietinę saugyklą:", klaida);
+    }
+  }
+
+  /* Sukuria įgūdžių sąrašą: pradinė būsena + išsaugotos būsenos, jei jų yra */
+  function ikeltiIgudzius() {
+    var igudziai = NUMATYTIEJI_IGUDZIAI.map(function (igudis) {
+      return { pavadinimas: igudis.pavadinimas, busena: igudis.busena, xp: igudis.xp };
+    });
+
+    try {
+      var tekstas = localStorage.getItem(SAUGYKLOS_RAKTAS);
+      if (tekstas === null) return igudziai; /* nieko neišsaugota: pradinė būsena */
+
+      var issaugota = JSON.parse(tekstas);
+      if (!Array.isArray(issaugota)) return igudziai;
+
+      igudziai.forEach(function (igudis) {
+        issaugota.forEach(function (irasas) {
+          /* priimame tik žinomą įgūdį su leistina būsena; XP visada imame iš kodo */
+          if (
+            irasas && irasas.pavadinimas === igudis.pavadinimas &&
+            BUSENOS.indexOf(irasas.busena) !== -1
+          ) {
+            igudis.busena = irasas.busena;
+          }
+        });
+      });
+    } catch (klaida) {
+      console.warn("Nepavyko nuskaityti vietinės saugyklos:", klaida);
+    }
+    return igudziai;
+  }
+
+  var igudziai = ikeltiIgudzius();
 
   /* 4. Lygių ir rangų lentelė */
   var LYGIAI = [
@@ -421,6 +468,90 @@ document.addEventListener("DOMContentLoaded", function () {
     statistika.appendChild(rodikliai);
   }
 
+  /* ----- 2. Pasiekimai (Achievements) ----- */
+
+  function atliktuSkaicius() {
+    return igudziai.filter(function (igudis) {
+      return igudis.busena === "Atlikta";
+    }).length;
+  }
+
+  /* Visi pasiekimai rodomi nuo pradžių; sąlyga tikrinama kiekvieną kartą iš naujo */
+  var PASIEKIMAI = [
+    {
+      pavadinimas: "Įgūdžių atradėjas",
+      aprasas: "Atlikite bent 1 įgūdį",
+      ikona: "bi-compass",
+      ar_atrakintas: function (atlikta, lygis) { return atlikta >= 1; }
+    },
+    {
+      pavadinimas: "Įgūdžių meistras",
+      aprasas: "Atlikite bent 4 įgūdžius",
+      ikona: "bi-award",
+      ar_atrakintas: function (atlikta, lygis) { return atlikta >= 4; }
+    },
+    {
+      pavadinimas: "Įgūdžių ekspertas",
+      aprasas: "Pasiekite 4 lygį",
+      ikona: "bi-trophy",
+      ar_atrakintas: function (atlikta, lygis) { return lygis >= 4; }
+    }
+  ];
+
+  var pasiekimuBlokas = document.createElement("div");
+  pasiekimuBlokas.className = "achievements";
+  board.parentNode.insertBefore(pasiekimuBlokas, board);
+
+  function atvaizduotiPasiekimus() {
+    var atlikta = atliktuSkaicius();
+    var lygis = LYGIAI[lygioIndeksas(bendrasXP())].lygis;
+
+    pasiekimuBlokas.textContent = "";
+
+    var antraste = document.createElement("h3");
+    antraste.className = "achievements-title";
+    antraste.textContent = "Pasiekimai";
+    pasiekimuBlokas.appendChild(antraste);
+
+    var tinklelis = document.createElement("div");
+    tinklelis.className = "achievements-grid";
+
+    PASIEKIMAI.forEach(function (pasiekimas) {
+      var atrakintas = pasiekimas.ar_atrakintas(atlikta, lygis);
+
+      var kortele = document.createElement("div");
+      kortele.className = "achievement-card " + (atrakintas ? "unlocked" : "locked");
+
+      var ikona = document.createElement("i");
+      ikona.className = "achievement-icon bi " + (atrakintas ? pasiekimas.ikona : "bi-lock-fill");
+      ikona.setAttribute("aria-hidden", "true");
+
+      var tekstai = document.createElement("div");
+      tekstai.className = "achievement-text";
+
+      var pavadinimas = document.createElement("span");
+      pavadinimas.className = "achievement-name";
+      pavadinimas.textContent = pasiekimas.pavadinimas;
+
+      var aprasas = document.createElement("span");
+      aprasas.className = "achievement-desc";
+      aprasas.textContent = pasiekimas.aprasas;
+
+      var busena = document.createElement("span");
+      busena.className = "achievement-status";
+      busena.textContent = atrakintas ? "Atrakinta" : "Neatrakinta";
+
+      tekstai.appendChild(pavadinimas);
+      tekstai.appendChild(aprasas);
+      tekstai.appendChild(busena);
+      kortele.appendChild(ikona);
+      kortele.appendChild(tekstai);
+      tinklelis.appendChild(kortele);
+    });
+
+    pasiekimuBlokas.appendChild(tinklelis);
+  }
+
   /* ----- Lenta ----- */
 
   /* 3a: kortelė su būsenos pasirinkimu */
@@ -458,6 +589,7 @@ document.addEventListener("DOMContentLoaded", function () {
     /* 3b: pakeitus būseną, atnaujiname duomenis ir perpiešiame lentą (be perkrovimo) */
     pasirinkimas.addEventListener("change", function () {
       igudziai[indeksas].busena = pasirinkimas.value;
+      issaugotiIgudzius(); /* 1a: automatiškai išsaugome */
       atvaizduoti();
       var naujas = board.querySelector('[data-index="' + indeksas + '"] select');
       if (naujas) naujas.focus(); /* išlaikome fokusą klaviatūros naudotojams */
@@ -501,6 +633,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     atvaizduotiSuvestine();
     atvaizduotiStatistika();
+    atvaizduotiPasiekimus();
   }
 
   atvaizduoti();
