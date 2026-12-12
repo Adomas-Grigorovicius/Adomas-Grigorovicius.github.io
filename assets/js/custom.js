@@ -3,7 +3,9 @@
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
-  /* ===== Kontaktų forma ===== */
+  /* ===================================================================
+     11 LD: KONTAKTŲ FORMA (privaloma 2, 4, 5, 6; papildoma 1, 2, 3)
+     =================================================================== */
   var form = document.getElementById("contact-form");
   if (!form) return;
 
@@ -11,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var clearBtn = document.getElementById("clear-btn");
   var resultBox = document.getElementById("form-result");
 
-  /* Laukai, kuriems atliekama validacija (id -> tikrinimo funkcija) */
+  /* 11 LD | papildoma 1: laukai, kuriems atliekama validacija (id -> tikrinimo funkcija) */
   var validators = {
     "vardas": function (v) { return validateName(v, "Vardas"); },
     "pavarde": function (v) { return validateName(v, "Pavardė"); },
@@ -28,9 +30,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var fieldIds = Object.keys(validators);
   var touched = {}; /* laukai, su kuriais naudotojas jau dirbo */
 
-  /* ===== 1. Validacijos funkcijos (grąžina klaidos tekstą arba "") ===== */
+  /* ===== 11 LD | papildoma 1: validacijos funkcijos (grąžina klaidos tekstą arba "") ===== */
 
-  /* a) tuščias laukas, c) tik raidės (įskaitant lietuviškas) */
+  /* 11 LD | papildoma 1a (tušti laukai) ir 1c (vardą ir pavardę sudaro tik raidės, įskaitant lietuviškas) */
   function validateName(value, label) {
     value = value.trim();
     if (value === "") return label + " yra privalomas.";
@@ -38,7 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return "";
   }
 
-  /* b) el. pašto formatas */
+  /* 11 LD | papildoma 1b: el. pašto formatas */
   function validateEmail(value) {
     value = value.trim();
     if (value === "") return "El. paštas yra privalomas.";
@@ -48,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return "";
   }
 
-  /* d) vertinimas nuo 1 iki 10 */
+  /* 11 LD | papildoma 1d: vertinimo klausimų reikšmės nuo 1 iki 10 */
   function validateRating(value) {
     var n = Number(value);
     if (value === "" || !Number.isInteger(n) || n < 1 || n > 10) {
@@ -57,7 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return "";
   }
 
-  /* telefonas: +370 6xx xxxxx */
+  /* 11 LD | papildoma 2c: telefono numerio tikrinimas, formatas +370 6xx xxxxx */
   function nationalDigits(value) {
     return value.replace(/\D/g, "").slice(3); /* be 370 */
   }
@@ -71,23 +73,23 @@ document.addEventListener("DOMContentLoaded", function () {
     return "";
   }
 
-  /* ===== 2. Telefono numerio formatavimas realiu laiku ===== */
+  /* ===== 11 LD | papildoma 2: telefono numerio formatavimas realiu laiku ===== */
   function formatPhone(raw) {
-    var d = raw.replace(/\D/g, "");          /* paliekame tik skaitmenis */
+    var d = raw.replace(/\D/g, "");          /* papildoma 2a: paliekame tik skaitmenis */
     if (d !== "" && "370".indexOf(d) === 0) {
       return "+" + d;                        /* šalies kodas dar vedamas / trinamas */
     }
     if (d.indexOf("370") === 0) {
       d = d.slice(3);                        /* šalies kodas pridedamas automatiškai */
     }
-    d = d.slice(0, 8);                       /* ilgio apribojimas: 8 skaitmenys */
+    d = d.slice(0, 8);                       /* papildoma 2b: ilgio apribojimas, 8 skaitmenys */
     if (d === "") return "";
-    var out = "+370 " + d.slice(0, 3);
+    var out = "+370 " + d.slice(0, 3);       /* papildoma 2a, 2c: automatiškai pridedami +370 ir tarpai */
     if (d.length > 3) out += " " + d.slice(3);
     return out;
   }
 
-  /* ===== Klaidų rodymas ===== */
+  /* ===== 11 LD | papildoma 1f: klaidų rodymas realiu laiku (raudonas rėmelis + tekstas po lauku) ===== */
   function showError(id, message) {
     var field = document.getElementById(id);
     var box = document.getElementById(id + "-error");
@@ -96,14 +98,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (box) box.textContent = message;
   }
 
-  /* Tikrina vieną lauką; klaidą rodo tik jei laukas jau lietėtas */
+  /* 11 LD | papildoma 1f: tikrina vieną lauką; klaidą rodo tik jei laukas jau lietėtas */
   function checkField(id) {
     var message = validators[id](document.getElementById(id).value);
     showError(id, touched[id] ? message : "");
     return message === "";
   }
 
-  /* e) mygtukas „Siųsti" aktyvus tik kai visi laukai teisingi */
+  /* 11 LD | privaloma 6a ir papildoma 1e: mygtukas „Siųsti" aktyvus tik kai visi laukai užpildyti ir teisingi */
   function updateSubmitState() {
     var allValid = fieldIds.every(function (id) {
       return validators[id](document.getElementById(id).value) === "";
@@ -117,7 +119,7 @@ document.addEventListener("DOMContentLoaded", function () {
     updateSubmitState();
   }
 
-  /* ===== Įvykių priskyrimas ===== */
+  /* ===== 11 LD | papildoma 1 (tikrinimas realiu laiku: input, blur) ir 2a (telefono formatavimas) ===== */
   fieldIds.forEach(function (id) {
     var field = document.getElementById(id);
 
@@ -125,6 +127,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (id === "telefonas") {
         field.value = formatPhone(field.value);
       }
+      /* 11 LD | privaloma 2f: slankiklių (1-10) pasirinkta reikšmė rodoma šalia */
       if (field.type === "range") {
         var output = document.getElementById(id + "-value");
         if (output) output.textContent = field.value;
@@ -138,9 +141,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  /* ===== 4-6. Formos pateikimas ===== */
+  /* ===== 11 LD | privaloma 4 ir 5: formos pateikimas, duomenų ir vidurkio rodymas ===== */
   form.addEventListener("submit", function (event) {
-    /* a) sustabdome numatytąjį pateikimą (puslapis neperkraunamas) */
+    /* 11 LD | privaloma 4a: sustabdome numatytąjį pateikimą (puslapis neperkraunamas) */
     event.preventDefault();
 
     /* apsauga: jei kažkas neteisinga, rodome klaidas ir nepateikiame */
@@ -154,7 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    /* b) surenkame laukų vertes į objektą */
+    /* 11 LD | privaloma 4b: surenkame laukų vertes į JavaScript objektą */
     var duomenys = {
       vardas: form.elements["vardas"].value.trim(),
       pavarde: form.elements["pavarde"].value.trim(),
@@ -166,14 +169,14 @@ document.addEventListener("DOMContentLoaded", function () {
       vertinimas3: Number(form.elements["vertinimas3"].value)
     };
 
-    /* c) išvedame objektą į naršyklės konsolę */
+    /* 11 LD | privaloma 4c: išvedame objektą į naršyklės konsolę */
     console.log(duomenys);
 
-    /* trijų klausimų įvertinimų vidurkis */
+    /* 11 LD | privaloma 5: trijų klausimų įvertinimų vidurkis */
     var vidurkis =
       (duomenys.vertinimas1 + duomenys.vertinimas2 + duomenys.vertinimas3) / 3;
 
-    /* d) rodome rezultatą formos apačioje (textContent: įvestas tekstas nevykdomas kaip HTML) */
+    /* 11 LD | privaloma 4d: rodome duomenis formos apačioje (textContent: įvestas tekstas nevykdomas kaip HTML) */
     var eilutes = [
       "Vardas: " + duomenys.vardas,
       "Pavardė: " + duomenys.pavarde,
@@ -193,7 +196,7 @@ document.addEventListener("DOMContentLoaded", function () {
       resultBox.appendChild(p);
     });
 
-    /* formatas: Vardas Pavardė: vidurkis */
+    /* 11 LD | privaloma 5: rezultato formatas „Vardas Pavardė: vidurkis" */
     var vidurkioEilute = document.createElement("p");
     vidurkioEilute.className = "average-line";
     vidurkioEilute.textContent =
@@ -203,7 +206,7 @@ document.addEventListener("DOMContentLoaded", function () {
     resultBox.hidden = false;
   });
 
-  /* ===== 3. Mygtukas „Išvalyti": forma grąžinama į pradinę būseną ===== */
+  /* ===== 11 LD | papildoma 3: mygtukas „Išvalyti" (3a), forma grąžinama į pradinę būseną be perkrovimo (3c) ===== */
   clearBtn.addEventListener("click", function () {
     form.reset(); /* laukai grįžta į pradines reikšmes, slankikliai į 5 */
 
@@ -218,7 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
 
-    /* pašaliname rodomus duomenis ir vidurkį */
+    /* 11 LD | papildoma 3b: pašaliname rodomus duomenis, vidurkį ir klaidų pranešimus */
     resultBox.textContent = "";
     resultBox.hidden = true;
 
@@ -226,23 +229,28 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("vardas").focus();
   });
 
-  /* pradinė būsena */
+  /* 11 LD | privaloma 6a: pradžioje mygtukas „Siųsti" neaktyvus */
   updateSubmitState();
 });
 
-/* =====================================================
-   Įgūdžių progreso lenta (Skill Kanban)
-   ===================================================== */
+/* ===================================================================
+   12 LD: KOMPETENCIJŲ PAŽANGOS MODULIS (Skill Kanban)
+   Privaloma 2-8 ir papildoma 1-2.
+   Privaloma 8: logika suskirstyta į funkcijas: bendrasXP, lygioIndeksas,
+   atnaujintiIkonele, atvaizduotiSuvestine, atvaizduotiStatistika,
+   atvaizduotiPasiekimus, sukurtiKortele, sukurtiStulpeli, atvaizduoti.
+   =================================================================== */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
 
   var board = document.getElementById("kanban");
   if (!board) return;
 
-  /* Būsenos (stulpeliai) */
+  /* 12 LD | privaloma 2b: trys būsenos (stulpeliai) */
   var BUSENOS = ["Planuojama", "Mokomasi", "Atlikta"];
 
-  /* Pradinė įgūdžių būsena (naudojama, kai vietinėje saugykloje nieko nėra) */
+  /* 12 LD | privaloma 2a, 2c: masyvas su 8 įgūdžių objektais (pavadinimas, būsena, XP 20-80, suma 430 ≥ 300)
+     12 LD | papildoma 1c: tai pradinė būsena, naudojama kai vietinėje saugykloje nieko nėra */
   var NUMATYTIEJI_IGUDZIAI = [
     { pavadinimas: "Python programavimas", busena: "Atlikta", xp: 80 },
     { pavadinimas: "SQL ir duomenų bazės", busena: "Atlikta", xp: 40 },
@@ -254,10 +262,10 @@ document.addEventListener("DOMContentLoaded", function () {
     { pavadinimas: "MLOps", busena: "Planuojama", xp: 50 }
   ];
 
-  /* ----- 1. Vietinė saugykla (Local Storage) ----- */
+  /* ----- 12 LD | papildoma 1: vietinė saugykla (Local Storage) ----- */
   var SAUGYKLOS_RAKTAS = "cvIgudziuBusenos";
 
-  /* Išsaugo dabartines būsenas. try/catch, nes saugykla gali būti išjungta ar pilna */
+  /* 12 LD | papildoma 1a: išsaugo dabartines būsenas. try/catch, nes saugykla gali būti išjungta ar pilna */
   function issaugotiIgudzius() {
     try {
       var busenos = igudziai.map(function (igudis) {
@@ -269,7 +277,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  /* Sukuria įgūdžių sąrašą: pradinė būsena + išsaugotos būsenos, jei jų yra */
+  /* 12 LD | papildoma 1b (atkuria išsaugotas būsenas perkrovus puslapį) ir 1c (jei nieko nėra, lieka pradinė būsena) */
   function ikeltiIgudzius() {
     var igudziai = NUMATYTIEJI_IGUDZIAI.map(function (igudis) {
       return { pavadinimas: igudis.pavadinimas, busena: igudis.busena, xp: igudis.xp };
@@ -301,7 +309,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var igudziai = ikeltiIgudzius();
 
-  /* 4. Lygių ir rangų lentelė */
+  /* 12 LD | privaloma 4b: 4 lygių ir rangų lentelė */
   var LYGIAI = [
     { lygis: 1, min: 0,   rangas: "Pradedantysis" },
     { lygis: 2, min: 50,  rangas: "Praktikantas" },
@@ -311,14 +319,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
   /* ----- Skaičiavimai ----- */
 
-  /* 3c, 3d, 4a: XP skaičiuojami tik iš įgūdžių, kurių būsena „Atlikta" */
+  /* 12 LD | privaloma 3c, 3d, 4a (8a: atskira funkcija): XP skaičiuojami tik iš įgūdžių, kurių būsena „Atlikta" */
   function bendrasXP() {
     return igudziai.reduce(function (suma, igudis) {
       return igudis.busena === "Atlikta" ? suma + igudis.xp : suma;
     }, 0);
   }
 
-  /* 4b: grąžina lygio indeksą pagal XP */
+  /* 12 LD | privaloma 4b (8a: atskira funkcija): grąžina lygio indeksą pagal XP */
   function lygioIndeksas(xp) {
     var indeksas = 0;
     LYGIAI.forEach(function (lygis, i) {
@@ -327,13 +335,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return indeksas;
   }
 
-  /* ----- Suvestinė (XP, lygis, rangas) ----- */
+  /* ----- 12 LD | privaloma 4c: suvestinė (XP, lygis, rangas) ----- */
 
   var suvestine = document.createElement("div");
   suvestine.className = "kanban-summary";
   board.parentNode.insertBefore(suvestine, board);
 
-  /* Vartotojo ikonėlė (kuriama vieną kartą, atnaujinama keičiantis lygiui) */
+  /* 12 LD | privaloma 7: vartotojo ikonėlė (kuriama vieną kartą, atnaujinama keičiantis lygiui) */
   var avataras = document.createElement("img");
   avataras.className = "user-avatar";
   avataras.width = 140;
@@ -350,7 +358,7 @@ document.addEventListener("DOMContentLoaded", function () {
   suvestinesTurinys.setAttribute("aria-live", "polite");
   suvestine.appendChild(suvestinesTurinys);
 
-  /* 7. Ikonėlė pagal lygį (if / else) */
+  /* 12 LD | privaloma 7d, 7e (8a: atskira funkcija): ikonėlė pagal lygį, naudojami if / else; lygiui krentant grįžta žemesnio lygio ikonėlė */
   function atnaujintiIkonele(lygis) {
     if (lygis === 1) {
       avataras.src = "assets/img/avatar-level-1.svg";
@@ -367,6 +375,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  /* 12 LD | privaloma 4c ir 6a: pagalbinė funkcija vienam rodikliui (XP, lygis, statistika) sukurti */
   function pridetiRodikli(tevas, pavadinimas, reiksme, id) {
     var blokas = document.createElement("div");
     blokas.className = "summary-item";
@@ -385,13 +394,14 @@ document.addEventListener("DOMContentLoaded", function () {
     tevas.appendChild(blokas);
   }
 
+  /* 12 LD | privaloma 4c, 4d, 5, 7e (8a: atskira funkcija): perskaičiuoja ir parodo XP, lygį, rangą, progreso juostą ir ikonėlę */
   function atvaizduotiSuvestine() {
     var xp = bendrasXP();
     var i = lygioIndeksas(xp);
     var dabartinis = LYGIAI[i];
     var kitas = LYGIAI[i + 1];
 
-    atnaujintiIkonele(dabartinis.lygis); /* ikonėlė keičiasi kartu su lygiu */
+    atnaujintiIkonele(dabartinis.lygis); /* 12 LD | privaloma 7d, 7e: ikonėlė keičiasi kartu su lygiu */
 
     suvestinesTurinys.textContent = "";
 
@@ -402,8 +412,9 @@ document.addEventListener("DOMContentLoaded", function () {
     pridetiRodikli(rodikliai, "Rangas", dabartinis.rangas, "current-rank");
     suvestinesTurinys.appendChild(rodikliai);
 
-    /* 5. Progreso juosta: nuo einamojo lygio pradžios iki kito lygio ribos */
-    var procentai = 100;
+    /* 12 LD | privaloma 5a, 5b, 5c: progreso juosta nuo einamojo lygio pradžios iki kito lygio ribos,
+       perskaičiuojama kiekvieną kartą pasikeitus XP */
+    var procentai = 100; /* privaloma 5d: 4 lygyje kito lygio nėra, juosta rodo maksimalų progresą (100 %) */
     var tekstas = "Pasiektas aukščiausias lygis";
     var kairysTekstas = dabartinis.lygis + " lygis: " + dabartinis.min + " XP";
     var desinysTekstas = "Maksimalus lygis";
@@ -444,13 +455,14 @@ document.addEventListener("DOMContentLoaded", function () {
     suvestinesTurinys.appendChild(pastaba);
   }
 
-  /* ----- 6. Įgūdžių statistika ----- */
+  /* ----- 12 LD | privaloma 6a, 6b: įgūdžių pažangos statistika ----- */
 
   var statistika = document.createElement("div");
   statistika.className = "kanban-summary kanban-stats";
   statistika.setAttribute("aria-live", "polite");
   board.parentNode.insertBefore(statistika, board);
 
+  /* 12 LD | privaloma 6a (iš viso, atlikta, procentas) ir 6b (atnaujinama keičiantis būsenoms), 8a: atskira funkcija */
   function atvaizduotiStatistika() {
     var viso = igudziai.length;
     var atlikta = igudziai.filter(function (igudis) {
@@ -468,7 +480,7 @@ document.addEventListener("DOMContentLoaded", function () {
     statistika.appendChild(rodikliai);
   }
 
-  /* ----- 2. Pasiekimai (Achievements) ----- */
+  /* ----- 12 LD | papildoma 2: pasiekimų sistema (Achievements) ----- */
 
   function atliktuSkaicius() {
     return igudziai.filter(function (igudis) {
@@ -476,22 +488,23 @@ document.addEventListener("DOMContentLoaded", function () {
     }).length;
   }
 
-  /* Visi pasiekimai rodomi nuo pradžių; sąlyga tikrinama kiekvieną kartą iš naujo */
+  /* 12 LD | papildoma 2a (trys pasiekimai), 2b (rodomi nuo pradžių), 2e (sąlyga tikrinama kiekvieną kartą iš naujo,
+     todėl pasiekimas gali grįžti į neatrakintą) */
   var PASIEKIMAI = [
     {
-      pavadinimas: "Įgūdžių atradėjas",
+      pavadinimas: "Įgūdžių atradėjas", /* papildoma 2a-i: bent 1 atliktas įgūdis */
       aprasas: "Atlikite bent 1 įgūdį",
       ikona: "bi-compass",
       ar_atrakintas: function (atlikta, lygis) { return atlikta >= 1; }
     },
     {
-      pavadinimas: "Įgūdžių meistras",
+      pavadinimas: "Įgūdžių meistras", /* papildoma 2a-ii: bent 4 atlikti įgūdžiai */
       aprasas: "Atlikite bent 4 įgūdžius",
       ikona: "bi-award",
       ar_atrakintas: function (atlikta, lygis) { return atlikta >= 4; }
     },
     {
-      pavadinimas: "Įgūdžių ekspertas",
+      pavadinimas: "Įgūdžių ekspertas", /* papildoma 2a-iii: pasiektas 4 lygis */
       aprasas: "Pasiekite 4 lygį",
       ikona: "bi-trophy",
       ar_atrakintas: function (atlikta, lygis) { return lygis >= 4; }
@@ -502,6 +515,7 @@ document.addEventListener("DOMContentLoaded", function () {
   pasiekimuBlokas.className = "achievements";
   board.parentNode.insertBefore(pasiekimuBlokas, board);
 
+  /* 12 LD | papildoma 2b, 2c, 2d, 2e; privaloma 8a (atskira funkcija): perpiešia pasiekimų korteles pagal esamą pažangą */
   function atvaizduotiPasiekimus() {
     var atlikta = atliktuSkaicius();
     var lygis = LYGIAI[lygioIndeksas(bendrasXP())].lygis;
@@ -520,6 +534,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var atrakintas = pasiekimas.ar_atrakintas(atlikta, lygis);
 
       var kortele = document.createElement("div");
+      /* papildoma 2c: klasė unlocked / locked keičia išvaizdą (spalva, skaidrumas, rėmelis, ikonėlė) */
       kortele.className = "achievement-card " + (atrakintas ? "unlocked" : "locked");
 
       var ikona = document.createElement("i");
@@ -552,9 +567,9 @@ document.addEventListener("DOMContentLoaded", function () {
     pasiekimuBlokas.appendChild(tinklelis);
   }
 
-  /* ----- Lenta ----- */
+  /* ----- 12 LD | privaloma 2d, 2e, 3: įgūdžių lenta ----- */
 
-  /* 3a: kortelė su būsenos pasirinkimu */
+  /* 12 LD | privaloma 2d (kortelė sukuriama JavaScript, be HTML žymių), 2e (pavadinimas ir XP), 3a (būsenos pasirinkimas), 8a */
   function sukurtiKortele(igudis, indeksas) {
     var kortele = document.createElement("div");
     kortele.className = "kanban-card";
@@ -586,10 +601,10 @@ document.addEventListener("DOMContentLoaded", function () {
       pasirinkimas.appendChild(pasirinkimas_option);
     });
 
-    /* 3b: pakeitus būseną, atnaujiname duomenis ir perpiešiame lentą (be perkrovimo) */
+    /* 12 LD | privaloma 3b: pakeitus būseną, atnaujiname duomenis ir perpiešiame lentą (be perkrovimo) */
     pasirinkimas.addEventListener("change", function () {
       igudziai[indeksas].busena = pasirinkimas.value;
-      issaugotiIgudzius(); /* 1a: automatiškai išsaugome */
+      issaugotiIgudzius(); /* 12 LD | papildoma 1a: automatiškai išsaugome */
       atvaizduoti();
       var naujas = board.querySelector('[data-index="' + indeksas + '"] select');
       if (naujas) naujas.focus(); /* išlaikome fokusą klaviatūros naudotojams */
@@ -600,6 +615,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return kortele;
   }
 
+  /* 12 LD | privaloma 2b, 2d, 3b (8a: atskira funkcija): sukuria stulpelį su tos būsenos kortelėmis */
   function sukurtiStulpeli(busena) {
     var stulpelis = document.createElement("div");
     stulpelis.className = "kanban-column";
@@ -625,7 +641,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return stulpelis;
   }
 
-  /* Perpiešia visą lentą ir suvestinę pagal esamus duomenis */
+  /* 12 LD | privaloma 3b, 4d, 5c, 6b, 8a ir papildoma 2d: perpiešia lentą, suvestinę, statistiką ir pasiekimus pagal esamus duomenis */
   function atvaizduoti() {
     board.textContent = "";
     BUSENOS.forEach(function (busena) {
