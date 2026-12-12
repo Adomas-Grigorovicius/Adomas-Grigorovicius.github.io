@@ -1029,3 +1029,82 @@ main td a:hover {
   background: #ff9f43;
   border-color: #ff9f43;
 }
+
+/* ===== Įgūdžių progreso lenta (Kanban) ===== */
+.competence-intro {
+  max-width: 720px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.kanban-column {
+  --column-color: #8ecae6;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid var(--column-color);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.kanban-column[data-busena="Planuojama"] { --column-color: #8ecae6; }
+.kanban-column[data-busena="Mokomasi"]   { --column-color: #ffd166; }
+.kanban-column[data-busena="Atlikta"]    { --column-color: #06d6a0; }
+
+.kanban-column-title {
+  margin: 0 0 18px;
+  font-size: 1.4rem;
+  color: var(--column-color);
+}
+
+.kanban-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kanban-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid var(--column-color);
+  border-radius: 10px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.kanban-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.kanban-card-name {
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.kanban-card-xp {
+  flex-shrink: 0;
+  padding: 3px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  background: var(--column-color);
+  border-radius: 50px;
+}
+
+@media (max-width: 992px) {
+  .kanban-board {
+    grid-template-columns: 1fr;
+  }
+}

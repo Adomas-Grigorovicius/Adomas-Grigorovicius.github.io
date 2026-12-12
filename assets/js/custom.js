@@ -229,3 +229,74 @@ document.addEventListener("DOMContentLoaded", function () {
   /* pradinė būsena */
   updateSubmitState();
 });
+
+/* =====================================================
+   Įgūdžių progreso lenta (Skill Kanban)
+   ===================================================== */
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+
+  var board = document.getElementById("kanban");
+  if (!board) return;
+
+  /* Būsenos (stulpeliai) */
+  var BUSENOS = ["Planuojama", "Mokomasi", "Atlikta"];
+
+  /* Įgūdžiai: pavadinimas, būsena, XP (20-80, bendra suma >= 300) */
+  var igudziai = [
+    { pavadinimas: "Python programavimas", busena: "Atlikta", xp: 80 },
+    { pavadinimas: "SQL ir duomenų bazės", busena: "Atlikta", xp: 40 },
+    { pavadinimas: "scikit-learn", busena: "Atlikta", xp: 60 },
+    { pavadinimas: "Git ir GitHub", busena: "Atlikta", xp: 30 },
+    { pavadinimas: "PyTorch", busena: "Mokomasi", xp: 70 },
+    { pavadinimas: "Kalbos modeliai (LLM)", busena: "Mokomasi", xp: 60 },
+    { pavadinimas: "Docker", busena: "Planuojama", xp: 40 },
+    { pavadinimas: "MLOps", busena: "Planuojama", xp: 50 }
+  ];
+
+  /* Sukuria vieną kortelę */
+  function sukurtiKortele(igudis) {
+    var kortele = document.createElement("div");
+    kortele.className = "kanban-card";
+
+    var pavadinimas = document.createElement("span");
+    pavadinimas.className = "kanban-card-name";
+    pavadinimas.textContent = igudis.pavadinimas;
+
+    var xp = document.createElement("span");
+    xp.className = "kanban-card-xp";
+    xp.textContent = igudis.xp + " XP";
+
+    kortele.appendChild(pavadinimas);
+    kortele.appendChild(xp);
+    return kortele;
+  }
+
+  /* Sukuria stulpelį su antraštė ir jo būsenos kortelėmis */
+  function sukurtiStulpeli(busena) {
+    var stulpelis = document.createElement("div");
+    stulpelis.className = "kanban-column";
+    stulpelis.dataset.busena = busena;
+
+    var antraste = document.createElement("h3");
+    antraste.className = "kanban-column-title";
+    antraste.textContent = busena;
+
+    var sarasas = document.createElement("div");
+    sarasas.className = "kanban-cards";
+
+    igudziai
+      .filter(function (igudis) { return igudis.busena === busena; })
+      .forEach(function (igudis) {
+        sarasas.appendChild(sukurtiKortele(igudis));
+      });
+
+    stulpelis.appendChild(antraste);
+    stulpelis.appendChild(sarasas);
+    return stulpelis;
+  }
+
+  BUSENOS.forEach(function (busena) {
+    board.appendChild(sukurtiStulpeli(busena));
+  });
+});
